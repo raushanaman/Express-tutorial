@@ -34,8 +34,22 @@
 const express = require('express')
 const app = express()
 
-app.get('/', function(req, res){// here function(req,res) is a requestHandler which is a middleware
-    res.send("HEllo world")
+app.use(express.json());
+app.use(express.urlencoded({extended: true}));
+
+app.use(function(req,res,next){
+    console.log("middleware called");
+    next();
+}); // it's a middleware 
+
+app.get('/', function(req, res, next){
+    return next(new Error("something going to be happen"))
+})
+
+// Error handling middleware MUST be at the end
+app.use(function(err, req, res, next){
+    console.log(err.stack)
+    res.status(500).send("Something went wrong, don't")//the actual error message
 })
 
 app.listen(3000);
